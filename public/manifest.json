@@ -1,8 +1,8 @@
 {
-    "name": "Uptime Kuma",
-    "short_name": "Uptime Kuma",
-    "description": "An easy-to-use self-hosted monitoring tool.",
-    "theme_color": "#5cdd8b",
+    "name": "Ayonto Monitor",
+    "short_name": "Ayonto Monitor",
+    "description": "Ayonto Infrastructure Monitoring",
+    "theme_color": "#0583F2",
     "start_url": "/",
     "background_color": "#fff",
     "display": "standalone",

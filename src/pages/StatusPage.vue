@@ -570,8 +570,8 @@
 
                 <p v-if="config.showPoweredBy" data-testid="powered-by">
                     {{ $t("Powered by") }}
-                    <a target="_blank" rel="noopener noreferrer" href="https://github.com/louislam/uptime-kuma">
-                        {{ $t("Uptime Kuma") }}
+                    <a target="_blank" rel="noopener noreferrer" href="https://github.com/Ayonto-Digital-Solutions/ayonto-monitor">
+                        Ayonto Monitor
                     </a>
                 </p>
 
@@ -783,7 +783,7 @@ export default {
         },
 
         incidentClass() {
-            return "bg-" + this.incident.style;
+            return this.incident ? "bg-" + this.incident.style : "";
         },
 
         maintenanceClass() {
@@ -1008,7 +1008,7 @@ export default {
                     Math.max(5, this.config.autoRefreshInterval) * 1000
                 );
 
-                this.incident = res.data.incident;
+                this.incident = res.data.incident || null;
                 this.maintenanceList = res.data.maintenanceList;
                 this.$root.publicGroupList = res.data.publicGroupList;
 
