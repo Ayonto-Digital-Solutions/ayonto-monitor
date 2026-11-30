@@ -69,6 +69,14 @@ $ay-font-mono: "JetBrains Mono", "Fira Code", monospace;
     --ay-header: rgba(250, 251, 254, 0.9);
     --ay-shadow-card: 0 2px 8px rgba(26, 29, 46, 0.03), 0 8px 24px rgba(26, 29, 46, 0.05);
     --ay-shadow-glow: 0 0 32px rgba(33, 150, 243, 0.12);
+    --ay-gradient: linear-gradient(135deg, #2196F3, #7C3AED);
+    --ay-shadow-btn: 0 6px 20px rgba(33, 150, 243, 0.28), 0 2px 6px rgba(124, 58, 237, 0.18);
+    --ay-shadow-btn-hover: 0 10px 28px rgba(33, 150, 243, 0.36), 0 4px 10px rgba(124, 58, 237, 0.24);
+    --ay-mesh:
+        radial-gradient(ellipse 900px 640px at 10% -8%, rgba(33, 150, 243, 0.09), transparent 62%),
+        radial-gradient(ellipse 760px 760px at 95% 90%, rgba(124, 58, 237, 0.06), transparent 60%),
+        radial-gradient(ellipse 640px 520px at 62% 28%, rgba(33, 150, 243, 0.035), transparent 70%);
+    --ay-logo: url("ayonto-brand/ayonto-logo.png");
 
     // Status-Pillen: Punkt, Grund und Rand in der Indikatorfarbe; die Schrift
     // eine Stufe dunkler, damit sie auf dem hellen Grund lesbar bleibt.
@@ -101,6 +109,12 @@ body.dark {
     --ay-header: rgba(11, 13, 25, 0.9);
     --ay-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
     --ay-shadow-glow: 0 0 32px rgba(66, 165, 245, 0.15);
+    --ay-shadow-btn: 0 6px 22px rgba(33, 150, 243, 0.3), 0 2px 8px rgba(124, 58, 237, 0.25);
+    --ay-mesh:
+        radial-gradient(ellipse 900px 640px at 10% -8%, rgba(33, 150, 243, 0.14), transparent 62%),
+        radial-gradient(ellipse 760px 760px at 95% 90%, rgba(124, 58, 237, 0.12), transparent 60%),
+        radial-gradient(ellipse 640px 520px at 62% 28%, rgba(33, 150, 243, 0.05), transparent 70%);
+    --ay-logo: url("ayonto-brand/ayonto-logo-white.png");
 
     --ay-live-text: #34D399;
     --ay-wip-text: #FBBF24;
@@ -111,15 +125,18 @@ body.dark {
 
 // ─── Grundflaechen und Schrift ────────────────────────────────
 
-body {
+// Wie ayon.to: helles Weiss-Blau mit weichem Blau-/Lila-Verlauf
+body,
+body.dark {
     background-color: var(--ay-bg);
+    background-image: var(--ay-mesh);
     color: var(--ay-text);
     -webkit-font-smoothing: antialiased;
 }
 
-body.dark,
+// Kuma faerbt die Layout-Flaeche im dunklen Modus fest (#090c10)
 #app > .dark {
-    background-color: var(--ay-bg);
+    background-color: transparent;
     color: var(--ay-text);
 }
 
@@ -137,19 +154,21 @@ body.dark,
     .h4,
     .h5 {
         font-family: $ay-font-heading;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.015em;
     }
 
+    // Grosse, eng gesetzte Display-Ueberschriften
     h1,
     .h1 {
-        font-weight: 800;
-        letter-spacing: -0.02em;
+        font-size: clamp(2rem, 2.6vw, 2.6rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.1;
     }
 
     code,
     pre,
     kbd,
-    .num,
     .monitor-id,
     .keyword,
     span.badge[title] {
@@ -162,44 +181,130 @@ body.dark,
     }
 }
 
-// ─── Kopfzeile und Navigation ─────────────────────────────────
+// Augenbrauen-Label ueber der Dashboard-Ueberschrift (wie ayon.to)
+#app h1:has(+ .shadow-box .num)::before {
+    content: "Ayonto Monitor";
+    display: block;
+    margin-bottom: 10px;
+    font-family: $ay-font-mono;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ay-blue-strong);
+}
+
+body.dark #app h1:has(+ .shadow-box .num)::before {
+    color: var(--ay-blue);
+}
+
+// Monitor-Detail: Elterngruppe ueber dem Namen als Augenbrauen-Label
+#app a:has(+ h1) {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-family: $ay-font-mono;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ay-blue-strong);
+}
+
+body.dark #app a:has(+ h1) {
+    color: var(--ay-blue);
+}
+
+// ─── Kopfzeile: schwebend, Wortmarke, Navigation ──────────────
 
 #app {
     header {
-        background-color: var(--ay-header);
+        background-color: transparent;
         backdrop-filter: blur(16px) saturate(1.6);
-        border-bottom: 1px solid var(--ay-border) !important;
+        border-bottom: 0 !important;
+        padding-top: 14px !important;
+        padding-bottom: 14px !important;
+    }
+
+    // Logo wie ayon.to: Wortmarke "ayonto digital solutions" plus Produktlabel.
+    // Der Text "Ayonto Monitor" bleibt fuer Screenreader im Element.
+    header object.bi {
+        display: none;
     }
 
     header .title {
-        font-family: $ay-font-heading;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: var(--ay-text);
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        margin-left: 24px;
+        font-size: 0 !important;
+        line-height: 1;
+        color: transparent;
+
+        &::before {
+            content: "";
+            width: 106px;
+            height: 34px;
+            background: var(--ay-logo) left center / contain no-repeat;
+        }
+
+        &::after {
+            content: "Monitor";
+            padding: 4px 11px;
+            border: 1px solid rgba(33, 150, 243, 0.18);
+            border-radius: 9999px;
+            background: var(--ay-blue-glow);
+            font-family: $ay-font-mono;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--ay-blue-strong);
+        }
+    }
+
+    // Navigation als Pillen; die aktive Seite als weisse Pille mit feinem Rand
+    header .nav-pills {
+        gap: 6px;
     }
 
     header .nav-pills .nav-link {
-        font-size: 0.88rem;
+        padding: 8px 18px;
+        border: 1px solid transparent;
+        border-radius: 9999px;
+        font-size: 0.9rem;
         font-weight: 500;
         color: var(--ay-text-light);
-        border-radius: 9999px;
+        background-color: transparent;
     }
 
-    header .nav-pills .nav-link:hover,
-    header .nav-pills .nav-link.active,
-    header .nav-pills .nav-link.active:hover {
-        background-color: var(--ay-blue-glow);
+    header .nav-pills .nav-link:hover {
+        background-color: transparent;
         color: var(--ay-blue-strong);
     }
 
+    header .nav-pills .nav-link.active,
+    header .nav-pills .nav-link.active:hover {
+        background-color: var(--ay-bg-card);
+        border-color: var(--ay-border);
+        box-shadow: var(--ay-shadow-card);
+        color: var(--ay-text);
+    }
+
+    // Profil: runder Icon-Button mit feinem Rand (wie Suche/Theme auf ayon.to)
+    header .nav-pills .nav-link[data-bs-toggle="dropdown"] {
+        padding: 5px 12px 5px 6px;
+        border-color: var(--ay-border);
+        background-color: var(--ay-bg-card);
+    }
+
     header .profile-pic {
-        background-color: var(--ay-blue);
+        background: var(--ay-gradient);
         color: #fff;
     }
 
     .dropdown-menu {
         border: 1px solid var(--ay-border);
-        border-radius: 12px;
+        border-radius: 16px;
         box-shadow: var(--ay-shadow-card);
         background-color: var(--ay-bg-card);
     }
@@ -237,14 +342,21 @@ body.dark,
 }
 
 body.dark #app {
-    header .nav-pills .nav-link:hover,
-    header .nav-pills .nav-link.active,
-    header .nav-pills .nav-link.active:hover {
-        background-color: var(--ay-blue-glow);
+    header span.title {
+        color: transparent;
+    }
+
+    header .title::after {
+        color: var(--ay-blue);
+        border-color: rgba(66, 165, 245, 0.25);
+    }
+
+    header .nav-pills .nav-link:hover {
         color: var(--ay-blue);
     }
 
-    header span.title {
+    header .nav-pills .nav-link.active,
+    header .nav-pills .nav-link.active:hover {
         color: var(--ay-text);
     }
 
@@ -277,7 +389,7 @@ body.dark #app {
 #app .shadow-box:not(.alert) {
     background-color: var(--ay-bg-card);
     border: 1px solid var(--ay-border);
-    border-radius: 24px;
+    border-radius: 20px;
     box-shadow: var(--ay-shadow-card);
 }
 
@@ -287,7 +399,7 @@ body.dark #app .shadow-box:not(.alert) {
 
 #app .list-header {
     border-bottom: 1px solid var(--ay-border);
-    border-radius: 24px 24px 0 0;
+    border-radius: 20px 20px 0 0;
     background-color: transparent;
 }
 
@@ -316,21 +428,82 @@ body.dark #app .monitor-list .item {
     }
 }
 
-// Schnelluebersicht (Dashboard) und Kennzahlen (Monitor-Detail)
-#app .shadow-box h3,
-#app .stats h4,
-#app .stats p {
-    font-family: $ay-font-body;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ay-text-muted);
+// Kennzahlen als Karten-Kacheln (Schnelluebersicht und Monitor-Detail):
+// Mono-Label mit Statuspunkt, grosse Zahl in der Display-Schrift.
+#app .shadow-box:has(> .row > .col > .num) {
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+
+    > .row {
+        --bs-gutter-x: 0;
+        margin: 0;
+        gap: 14px;
+    }
+
+    > .row > .col {
+        margin: 0;
+        padding: 20px 22px;
+        background-color: var(--ay-bg-card);
+        border: 1px solid var(--ay-border);
+        border-radius: 20px;
+        box-shadow: var(--ay-shadow-card);
+        text-align: left;
+    }
+
+    h3,
+    h4,
+    p {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: auto;
+        margin: 0 0 6px;
+        padding: 0;
+        font-family: $ay-font-mono;
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ay-text-muted);
+    }
+
+    .num {
+        display: block;
+        width: auto;
+        padding: 0;
+        font-family: $ay-font-heading;
+        font-size: clamp(2rem, 2.4vw, 2.6rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+    }
+}
+
+// Statuspunkt vor den Labels der Schnelluebersicht (Reihenfolge wie Kuma:
+// online, offline, Wartung, unbekannt, pausiert)
+#app .shadow-box:has(> .row > .col > .num) > .row > .col > h3::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--ay-planned);
+}
+
+#app .shadow-box:has(> .row > .col > .num) > .row > .col:nth-child(1) > h3::before {
+    background-color: var(--ay-live);
+}
+
+#app .shadow-box:has(> .row > .col > .num) > .row > .col:nth-child(2) > h3::before {
+    background-color: var(--ay-down);
+}
+
+#app .shadow-box:has(> .row > .col > .num) > .row > .col:nth-child(3) > h3::before {
+    background-color: var(--ay-maint);
 }
 
 #app .num {
-    font-weight: 600;
-    letter-spacing: -0.02em;
     color: var(--ay-live-text);
 
     &.text-danger {
@@ -344,6 +517,52 @@ body.dark #app .monitor-list .item {
     &.text-secondary {
         color: var(--ay-text-muted) !important;
     }
+
+    a {
+        color: inherit;
+    }
+}
+
+// Ereignis-Tabelle als "Code-Karte": Kopf mit drei Punkten (Blau, Lila, Pink)
+#app .table-shadow-box {
+    position: relative;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 28px;
+        left: 26px;
+        width: 46px;
+        height: 10px;
+        background:
+            radial-gradient(circle at 5px 5px, #2196F3 4.5px, transparent 5px),
+            radial-gradient(circle at 23px 5px, #7C3AED 4.5px, transparent 5px),
+            radial-gradient(circle at 41px 5px, #EC4899 4.5px, transparent 5px);
+    }
+
+    th {
+        font-family: $ay-font-mono;
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ay-text-muted);
+        border-bottom: 1px solid var(--ay-border);
+    }
+
+    td {
+        color: var(--ay-text-light);
+    }
+
+    td:nth-child(4) {
+        font-family: $ay-font-mono;
+        font-size: 0.82rem;
+        white-space: nowrap;
+    }
+
+    a {
+        color: var(--ay-text);
+    }
 }
 
 // Tabellen: Zeile unter der Maus in Markenblau statt Bootstrap-Grau
@@ -353,7 +572,7 @@ body.dark #app .table-hover > tbody > tr:hover > * {
     color: inherit;
 }
 
-// ─── Buttons ──────────────────────────────────────────────────
+// ─── Buttons (wie ayon.to) ────────────────────────────────────
 
 #app {
     .btn {
@@ -362,37 +581,55 @@ body.dark #app .table-hover > tbody > tr:hover > * {
         transition: all 0.2s;
     }
 
+    // Primaer: Verlaufs-Pille Blau -> Lila, weisse Schrift, farbiger Schatten
     .btn-primary,
     .btn-primary:disabled {
-        background-color: var(--ay-blue);
-        border-color: var(--ay-blue);
+        background-color: #2196F3;
+        background-image: var(--ay-gradient);
+        border-color: transparent;
         color: #fff;
+        box-shadow: var(--ay-shadow-btn);
     }
 
     .btn-primary:hover,
     .btn-primary:focus,
     .btn-primary:active,
     .btn-primary.active {
-        background-color: var(--ay-blue-hover);
-        border-color: var(--ay-blue-hover);
+        background-color: #1976D2;
+        background-image: var(--ay-gradient);
+        border-color: transparent;
         color: #fff;
-        box-shadow: var(--ay-shadow-glow);
+        box-shadow: var(--ay-shadow-btn-hover);
+        transform: translateY(-1px);
     }
 
+    // Sekundaer: weisse Pille mit feinem Rand, dunkle Schrift
     .btn-normal,
     .btn-secondary,
-    .btn-outline-primary {
-        background-color: transparent;
+    .btn-outline-primary,
+    .btn-outline-danger {
+        background-color: var(--ay-bg-card);
         border: 1px solid var(--ay-border);
-        color: var(--ay-text-light);
+        color: var(--ay-text);
     }
 
     .btn-normal:hover,
     .btn-secondary:hover,
     .btn-outline-primary:hover {
-        background-color: var(--ay-blue-glow);
+        background-color: var(--ay-bg-card);
         border-color: var(--ay-blue);
         color: var(--ay-blue-strong);
+    }
+
+    // "Alle Ereignisse loeschen" u. a.: sekundaere Pille mit rotem Text
+    .btn-outline-danger {
+        color: var(--ay-down-text);
+    }
+
+    .btn-outline-danger:hover {
+        background-color: rgba(220, 38, 38, 0.06);
+        border-color: rgba(220, 38, 38, 0.4);
+        color: var(--ay-down-text);
     }
 
     .btn-check:checked + .btn-outline-primary,
@@ -415,10 +652,15 @@ body.dark #app .table-hover > tbody > tr:hover > * {
 body.dark #app {
     .btn-normal,
     .btn-secondary,
-    .btn-outline-primary {
-        background-color: transparent;
+    .btn-outline-primary,
+    .btn-outline-danger {
+        background-color: var(--ay-bg-card);
         border-color: var(--ay-border);
-        color: var(--ay-text-light);
+        color: var(--ay-text);
+    }
+
+    .btn-outline-danger {
+        color: var(--ay-down-text);
     }
 
     .btn-normal:hover,
