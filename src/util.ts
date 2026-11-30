@@ -17,8 +17,6 @@ import * as timezone from "dayjs/plugin/timezone";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import * as utc from "dayjs/plugin/utc";
 
-import * as jsonata from "jsonata";
-
 export const isDev = process.env.NODE_ENV === "development";
 export const isNode = typeof process !== "undefined" && process?.versions?.node;
 
@@ -43,7 +41,6 @@ export const SQL_DATE_FORMAT = "YYYY-MM-DD";
 export const SQL_DATETIME_FORMAT = "YYYY-MM-DD HH:mm:ss";
 export const SQL_DATETIME_FORMAT_WITHOUT_SECOND = "YYYY-MM-DD HH:mm";
 
-export const MAX_INTERVAL_SECOND = 2073600; // 24 days
 export const MIN_INTERVAL_SECOND = 1; // 1 second
 
 export const INCIDENT_PAGE_SIZE = 10;
@@ -128,12 +125,14 @@ const consoleModuleColors = [
     CONSOLE_STYLE_FgPink,
 ];
 
-const consoleLevelColors: Record<string, string> = {
-    INFO: CONSOLE_STYLE_FgCyan,
-    WARN: CONSOLE_STYLE_FgYellow,
-    ERROR: CONSOLE_STYLE_FgRed,
-    DEBUG: CONSOLE_STYLE_FgGray,
-};
+type LogLevel = "info" | "warn" | "error" | "debug";
+
+const consoleLevelColors = {
+    info: CONSOLE_STYLE_FgCyan,
+    warn: CONSOLE_STYLE_FgYellow,
+    error: CONSOLE_STYLE_FgRed,
+    debug: CONSOLE_STYLE_FgGray,
+} as const;
 
 /**
  * Flip the status of s
@@ -206,7 +205,7 @@ export function ucfirst(str: string) {
  * @returns {void}
  */
 export function debug(msg: unknown) {
-    log.log("", "DEBUG", msg);
+    log.log("", "debug", msg);
 }
 
 class Logger {
@@ -250,12 +249,12 @@ class Logger {
     /**
      * Write a message to the log
      * @param module The module the log comes from
-     * @param level Log level. One of INFO, WARN, ERROR, DEBUG or can be customized.
+     * @param level Log level. One of info, warn, error, debug.
      * @param msg Message to write
      * @returns {void}
      */
-    log(module: string, level: "INFO" | "WARN" | "ERROR" | "DEBUG", ...msg: unknown[]) {
-        if (level === "DEBUG" && !isDev) {
+    log(module: string, level: LogLevel, ...msg: unknown[]) {
+        if (level === "debug" && !isDev) {
             return;
         }
 
@@ -264,6 +263,7 @@ class Logger {
         }
 
         module = module.toUpperCase();
+        const levelLabel = level.toUpperCase();
 
         let now;
         if (dayjs.tz) {
@@ -308,7 +308,7 @@ class Logger {
         if (isNode) {
             // Add console colors
             switch (level) {
-                case "DEBUG":
+                case "debug":
                     timePart = CONSOLE_STYLE_FgGray + now + CONSOLE_STYLE_Reset;
                     break;
                 default:
@@ -317,26 +317,26 @@ class Logger {
             }
 
             modulePart = "[" + moduleColor + module + CONSOLE_STYLE_Reset + "]";
-            levelPart = levelColor + `${level}:` + CONSOLE_STYLE_Reset;
+            levelPart = levelColor + `${levelLabel}:` + CONSOLE_STYLE_Reset;
         } else {
             // No console colors
             timePart = now;
             modulePart = `[${module}]`;
-            levelPart = `${level}:`;
+            levelPart = `${levelLabel}:`;
         }
 
         // Write to console
         switch (level) {
-            case "ERROR":
+            case "error":
                 console.error(timePart, modulePart, levelPart, ...msg);
                 break;
-            case "WARN":
+            case "warn":
                 console.warn(timePart, modulePart, levelPart, ...msg);
                 break;
-            case "INFO":
+            case "info":
                 console.info(timePart, modulePart, levelPart, ...msg);
                 break;
-            case "DEBUG":
+            case "debug":
                 if (isDev) {
                     console.debug(timePart, modulePart, levelPart, ...msg);
                 }
@@ -354,7 +354,7 @@ class Logger {
      * @returns {void}
      */
     info(module: string, ...msg: unknown[]) {
-        this.log(module, "INFO", ...msg);
+        this.log(module, "info", ...msg);
     }
 
     /**
@@ -364,7 +364,7 @@ class Logger {
      * @returns {void}
      */
     warn(module: string, ...msg: unknown[]) {
-        this.log(module, "WARN", ...msg);
+        this.log(module, "warn", ...msg);
     }
 
     /**
@@ -374,7 +374,7 @@ class Logger {
      * @returns {void}
      */
     error(module: string, ...msg: unknown[]) {
-        this.log(module, "ERROR", ...msg);
+        this.log(module, "error", ...msg);
     }
 
     /**
@@ -384,7 +384,7 @@ class Logger {
      * @returns {void}
      */
     debug(module: string, ...msg: unknown[]) {
-        this.log(module, "DEBUG", ...msg);
+        this.log(module, "debug", ...msg);
     }
 
     /**
@@ -395,7 +395,7 @@ class Logger {
      * @returns {void}
      */
     exception(module: string, exception: unknown, ...msg: unknown[]) {
-        this.log(module, "ERROR", ...msg, exception);
+        this.log(module, "error", ...msg, exception);
     }
 }
 
@@ -404,27 +404,6 @@ export const log = new Logger();
 declare global {
     interface String {
         replaceAll(str: string, newStr: string): string;
-    }
-}
-
-/**
- * String.prototype.replaceAll() polyfill
- * https://gomakethings.com/how-to-replace-a-section-of-a-string-with-another-one-with-vanilla-js/
- * @author Chris Ferdinandi
- * @license MIT
- * @returns {void}
- */
-export function polyfill() {
-    if (!String.prototype.replaceAll) {
-        String.prototype.replaceAll = function (str: string, newStr: string) {
-            // If a regex pattern
-            if (Object.prototype.toString.call(str).toLowerCase() === "[object regexp]") {
-                return this.replace(str, newStr);
-            }
-
-            // If a string
-            return this.replace(new RegExp(str, "g"), newStr);
-        };
     }
 }
 
@@ -674,102 +653,6 @@ export function intHash(str: string, length = 10): number {
     }
     // Normalize the hash to the range [0, 10]
     return ((hash % length) + length) % length; // Ensure the result is non-negative
-}
-
-/**
- * Evaluate a JSON query expression against the provided data.
- * @param data The data to evaluate the JSON query against.
- * @param jsonPath The JSON path or custom JSON query expression.
- * @param jsonPathOperator The operator to use for comparison.
- * @param expectedValue The expected value to compare against.
- * @returns An object containing the status and the evaluation result.
- * @throws Error if the evaluation returns undefined.
- */
-export async function evaluateJsonQuery(
-    data: any,
-    jsonPath: string,
-    jsonPathOperator: string,
-    expectedValue: any
-): Promise<{ status: boolean; response: any }> {
-    // Attempt to parse data as JSON; if unsuccessful, handle based on data type.
-    let response: any;
-    try {
-        response = JSON.parse(data);
-    } catch {
-        response =
-            (typeof data === "object" || typeof data === "number") && !Buffer.isBuffer(data) ? data : data.toString();
-    }
-
-    try {
-        // If a JSON path is provided, pre-evaluate the data using it.
-        response = jsonPath ? await jsonata(jsonPath).evaluate(response) : response;
-
-        if (response === null || response === undefined) {
-            throw new Error("Empty or undefined response. Check query syntax and response structure");
-        }
-
-        // Check for arrays: JSONata filter expressions like .[predicate] always return arrays
-        if (Array.isArray(response)) {
-            const responseStr = JSON.stringify(response);
-            const truncatedResponse = responseStr.length > 25 ? responseStr.substring(0, 25) + "...]" : responseStr;
-            throw new Error(
-                "JSON query returned the array " +
-                    truncatedResponse +
-                    ", but a primitive value is required. " +
-                    "Modify your query to return a single value via [0] to get the first element or use an aggregation like $count(), $sum() or $boolean()."
-            );
-        }
-
-        if (typeof response === "object" || response instanceof Date || typeof response === "function") {
-            throw new Error(
-                `The post-JSON query evaluated response from the server is of type ${typeof response}, which cannot be directly compared to the expected value`
-            );
-        }
-
-        // Perform the comparison logic using the chosen operator
-        let jsonQueryExpression;
-        switch (jsonPathOperator) {
-            case ">":
-            case ">=":
-            case "<":
-            case "<=":
-                jsonQueryExpression = `$number($.value) ${jsonPathOperator} $number($.expected)`;
-                break;
-            case "!=":
-                jsonQueryExpression = "$.value != $.expected";
-                break;
-            case "==":
-                jsonQueryExpression = "$.value = $.expected";
-                break;
-            case "contains":
-                jsonQueryExpression = "$contains($.value, $.expected)";
-                break;
-            default:
-                throw new Error(`Invalid condition ${jsonPathOperator}`);
-        }
-
-        // Evaluate the JSON Query Expression
-        const expression = jsonata(jsonQueryExpression);
-        const status = await expression.evaluate({
-            value: response.toString(),
-            expected: expectedValue.toString(),
-        });
-
-        if (status === undefined) {
-            throw new Error(
-                "Query evaluation returned undefined. Check query syntax and the structure of the response data"
-            );
-        }
-
-        return {
-            status, // The evaluation of the json query
-            response, // The response from the server or result from initial json-query evaluation
-        };
-    } catch (err: any) {
-        response = JSON.stringify(response); // Ensure the response is treated as a string for the console
-        response = response && response.length > 50 ? `${response.substring(0, 100)}… (truncated)` : response; // Truncate long responses to the console
-        throw new Error(`Error evaluating JSON query: ${err.message}. Response from server was: ${response}`);
-    }
 }
 
 // these types will have domain expiry support via the specified field
