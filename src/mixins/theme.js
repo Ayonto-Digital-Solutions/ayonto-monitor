@@ -100,7 +100,7 @@ export default {
          */
         updateThemeColorMeta() {
             if (this.theme === "dark") {
-                document.querySelector("#theme-color").setAttribute("content", "#161B22");
+                document.querySelector("#theme-color").setAttribute("content", "#0B0D19");
             } else {
                 document.querySelector("#theme-color").setAttribute("content", "#2196F3");
             }

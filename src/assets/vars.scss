@@ -1,32 +1,53 @@
 $primary: #10B981;
-$danger: #EF4444;
+$danger: #DC2626;
 $warning: #FBBF24;
 $maintenance: #4F46E5;
 
 // Ayonto: Indikatorfarben stehen direkt darueber ($primary = online,
 // $danger = down, $warning = ausstehend, $maintenance = Wartung), grau fuer
-// pausiert/unbekannt unten. Die Markenfarbe nie fuer Zustaende verwenden;
-// wo sie eingesetzt wird, steht in ayonto.scss.
+// pausiert/unbekannt unten. Die Markenfarbe nie fuer Zustaende verwenden.
+// Werte aus dem Ayonto Design System (tokens/*.css); Regeln in ayonto.scss.
 $ayonto-blue: #2196F3;
 $ayonto-blue-dark: #1565C0;
+$ayonto-blue-hover: #1976D2;
 $ayonto-paused: #8892B0;
-// Bootstrap: aktive/fokussierte Bedienelemente (Fokusrahmen, Haken,
-// Schalter, aktive Navigation) in Markenblau statt in $primary.
+$ayonto-text: #1A1D2E;
+$ayonto-text-light: #4A5072;
+$ayonto-text-muted: #8892B0;
+$ayonto-border: #E4E9F4;
+$ayonto-bg: #FAFBFE;
+$ayonto-bg-alt: #F1F4FB;
+// Bootstrap (wirkt vor dem Bootstrap-Import in app.scss)
 $component-active-bg: $ayonto-blue-dark;
+$body-bg: $ayonto-bg;
+$body-color: $ayonto-text;
+$border-color: $ayonto-border;
+$font-family-sans-serif: "DM Sans", "Segoe UI", system-ui, sans-serif;
+$font-family-monospace: "JetBrains Mono", "Fira Code", monospace;
+$headings-font-family: "Outfit", "DM Sans", sans-serif;
+$headings-font-weight: 700;
+$input-border-radius: 12px;
+$input-border-radius-sm: 10px;
+$input-border-radius-lg: 12px;
+$input-border-color: $ayonto-border;
+$input-bg: $ayonto-bg-alt;
+$btn-font-weight: 600;
+$link-hover-color: $ayonto-blue-dark;
+$link-decoration: none;
 
-$link-color: #111;
+$link-color: $ayonto-text;
 $border-radius: 50rem;
-$secondary-text: #aaa;
+$secondary-text: $ayonto-text-muted;
 
-$highlight: #7ce8a4;
-$highlight-white: #e7faec;
+$highlight: #42A5F5;
+$highlight-white: #E3F2FD;
 
-$dark-font-color: #b1b8c0;
+$dark-font-color: #E8ECF4;
 $dark-font-color2: #020b05;
-$dark-bg: #0d1117;
-$dark-bg2: #070a10;
-$dark-border-color: #1d2634;
-$dark-header-bg: #161b22;
+$dark-bg: #151830;
+$dark-bg2: #10132A;
+$dark-border-color: #262A45;
+$dark-header-bg: #10132A;
 
 $easing-in: cubic-bezier(0.54, 0.78, 0.55, 0.97);
 $easing-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);

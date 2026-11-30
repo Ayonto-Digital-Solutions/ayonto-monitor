@@ -1,36 +1,407 @@
-// Ayonto Monitor: Markenfarbe an strategischen Stellen und lesbare Indikatoren.
+// Ayonto Monitor: Kuma in der Handschrift des Ayonto Design Systems.
 //
 // Eigene Datei (geladen in main.js nach app.scss), damit die taeglichen
 // Upstream-Merges nicht mit Kuma-Komponenten kollidieren. Selektoren unter
 // #app schlagen die scoped Styles der Komponenten ohne Eingriff in deren Dateien.
+// Token-Werte: Ayonto Design System, tokens/colors.css, spacing.css, typography.css.
 //
 // Zwei Rollen:
 // - Indikatoren (vars.scss): gruen online, gelb ausstehend, rot down,
 //   indigo Wartung, grau pausiert/unbekannt.
-// - Markenblau: Kopfzeile, Navigation, Fokus, Links. Nie fuer einen Zustand
-//   (Herzschlagbalken, Status-Badges, Uptime, Diagramme).
+// - Markenblau: Kopfzeile, Navigation, Buttons, Fokus, Links. Nie fuer einen
+//   Zustand (Herzschlagbalken, Status-Pillen, Uptime, Diagramme).
 
 @import "vars.scss";
 
-// ─── Indikatoren ──────────────────────────────────────────────
+// ─── Schriften (selbst gehostet, SIL OFL 1.1, Lizenzen in fonts/ayonto) ───
 
-// HeartbeatBar.vue liest die Wartungsfarbe aus --maintenance; upstream ist
-// die Variable nirgends gesetzt (Fallback #1d4ed8).
+$ayonto-latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+$ayonto-latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+
+@mixin ayonto-font($family, $file, $weights) {
+    @font-face {
+        font-family: $family;
+        font-style: normal;
+        font-display: swap;
+        font-weight: $weights;
+        src: url("fonts/ayonto/#{$file}-latin-wght-normal.woff2") format("woff2");
+        unicode-range: $ayonto-latin;
+    }
+
+    @font-face {
+        font-family: $family;
+        font-style: normal;
+        font-display: swap;
+        font-weight: $weights;
+        src: url("fonts/ayonto/#{$file}-latin-ext-wght-normal.woff2") format("woff2");
+        unicode-range: $ayonto-latin-ext;
+    }
+}
+
+@include ayonto-font("DM Sans", "dm-sans", 100 1000);
+@include ayonto-font("Outfit", "outfit", 100 900);
+@include ayonto-font("JetBrains Mono", "jetbrains-mono", 100 800);
+
+$ay-font-body: "Twemoji Country Flags", "DM Sans", "Segoe UI", system-ui, sans-serif;
+$ay-font-heading: "Outfit", "DM Sans", sans-serif;
+$ay-font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+// ─── Tokens als CSS-Variablen (hell / dunkel) ─────────────────
+
 :root {
+    // HeartbeatBar.vue liest die Wartungsfarbe aus --maintenance; upstream ist
+    // die Variable nirgends gesetzt (Fallback #1d4ed8).
     --maintenance: #{$maintenance};
+
+    --ay-blue: #{$ayonto-blue};
+    --ay-blue-strong: #{$ayonto-blue-dark};
+    --ay-blue-hover: #{$ayonto-blue-hover};
+    --ay-blue-glow: rgba(33, 150, 243, 0.08);
+    --ay-blue-soft: #E3F2FD;
+    --ay-bg: #{$ayonto-bg};
+    --ay-bg-alt: #{$ayonto-bg-alt};
+    --ay-bg-card: #FFFFFF;
+    --ay-text: #{$ayonto-text};
+    --ay-text-light: #{$ayonto-text-light};
+    --ay-text-muted: #{$ayonto-text-muted};
+    --ay-border: #{$ayonto-border};
+    --ay-border-light: #EEF1F8;
+    --ay-header: rgba(250, 251, 254, 0.9);
+    --ay-shadow-card: 0 2px 8px rgba(26, 29, 46, 0.03), 0 8px 24px rgba(26, 29, 46, 0.05);
+    --ay-shadow-glow: 0 0 32px rgba(33, 150, 243, 0.12);
+
+    // Status-Pillen: Punkt, Grund und Rand in der Indikatorfarbe; die Schrift
+    // eine Stufe dunkler, damit sie auf dem hellen Grund lesbar bleibt.
+    --ay-live: #{$primary};
+    --ay-live-text: #047857;
+    --ay-wip: #{$warning};
+    --ay-wip-text: #B45309;
+    --ay-down: #{$danger};
+    --ay-down-text: #B91C1C;
+    --ay-maint: #{$maintenance};
+    --ay-maint-text: #4338CA;
+    --ay-planned: #{$ayonto-paused};
+    --ay-planned-text: #{$ayonto-text-light};
+}
+
+body.dark {
+    --ay-blue: #42A5F5;
+    --ay-blue-strong: #1E88E5;
+    --ay-blue-hover: #64B5F6;
+    --ay-blue-glow: rgba(66, 165, 245, 0.12);
+    --ay-blue-soft: rgba(33, 150, 243, 0.1);
+    --ay-bg: #0B0D19;
+    --ay-bg-alt: #10132A;
+    --ay-bg-card: #151830;
+    --ay-text: #E8ECF4;
+    --ay-text-light: #A8B2C8;
+    --ay-text-muted: #6B7A99;
+    --ay-border: rgba(255, 255, 255, 0.08);
+    --ay-border-light: rgba(255, 255, 255, 0.05);
+    --ay-header: rgba(11, 13, 25, 0.9);
+    --ay-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
+    --ay-shadow-glow: 0 0 32px rgba(66, 165, 245, 0.15);
+
+    --ay-live-text: #34D399;
+    --ay-wip-text: #FBBF24;
+    --ay-down-text: #F87171;
+    --ay-maint-text: #A5B4FC;
+    --ay-planned-text: #A8B2C8;
+}
+
+// ─── Grundflaechen und Schrift ────────────────────────────────
+
+body {
+    background-color: var(--ay-bg);
+    color: var(--ay-text);
+    -webkit-font-smoothing: antialiased;
+}
+
+body.dark,
+#app > .dark {
+    background-color: var(--ay-bg);
+    color: var(--ay-text);
 }
 
 #app {
-    // Weisse Schrift auf Gruen (2,54:1) und Gelb (1,67:1) ist zu schwach:
-    // dunkle Schrift wie im dunklen Modus von Kuma (7,86:1 und 11,95:1).
-    .badge.bg-primary,
-    .badge.bg-warning,
+    font-family: $ay-font-body;
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    .h1,
+    .h2,
+    .h3,
+    .h4,
+    .h5 {
+        font-family: $ay-font-heading;
+        letter-spacing: -0.01em;
+    }
+
+    h1,
+    .h1 {
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    code,
+    pre,
+    kbd,
+    .num,
+    .monitor-id,
+    .keyword,
+    span.badge[title] {
+        font-family: $ay-font-mono;
+    }
+
+    ::selection {
+        background: var(--ay-blue);
+        color: #fff;
+    }
+}
+
+// ─── Kopfzeile und Navigation ─────────────────────────────────
+
+#app {
+    header {
+        background-color: var(--ay-header);
+        backdrop-filter: blur(16px) saturate(1.6);
+        border-bottom: 1px solid var(--ay-border) !important;
+    }
+
+    header .title {
+        font-family: $ay-font-heading;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ay-text);
+    }
+
+    header .nav-pills .nav-link {
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: var(--ay-text-light);
+        border-radius: 9999px;
+    }
+
+    header .nav-pills .nav-link:hover,
+    header .nav-pills .nav-link.active,
+    header .nav-pills .nav-link.active:hover {
+        background-color: var(--ay-blue-glow);
+        color: var(--ay-blue-strong);
+    }
+
+    header .profile-pic {
+        background-color: var(--ay-blue);
+        color: #fff;
+    }
+
+    .dropdown-menu {
+        border: 1px solid var(--ay-border);
+        border-radius: 12px;
+        box-shadow: var(--ay-shadow-card);
+        background-color: var(--ay-bg-card);
+    }
+
+    .bottom-nav {
+        background-color: var(--ay-header) !important;
+        backdrop-filter: blur(16px) saturate(1.6);
+        border-top: 1px solid var(--ay-border);
+    }
+
+    .bottom-nav .nav-link.active,
+    .bottom-nav .nav-link.router-link-exact-active {
+        color: var(--ay-blue-strong);
+    }
+
+    // Einstellungen: aktiver Menuepunkt
+    .active .menu-item {
+        border-left-color: var(--ay-blue);
+        background: var(--ay-blue-glow);
+    }
+
+    .menu-item:hover {
+        background: var(--ay-blue-glow);
+    }
+
+    // Externe Links und Hilfelinks
+    a[target="_blank"]:not([class]) {
+        color: var(--ay-blue-strong);
+    }
+
+    .incident a[target="_blank"],
+    .bg-maintenance a[target="_blank"] {
+        color: inherit;
+    }
+}
+
+body.dark #app {
+    header .nav-pills .nav-link:hover,
+    header .nav-pills .nav-link.active,
+    header .nav-pills .nav-link.active:hover {
+        background-color: var(--ay-blue-glow);
+        color: var(--ay-blue);
+    }
+
+    header span.title {
+        color: var(--ay-text);
+    }
+
+    .dropdown-menu .dropdown-item.active {
+        background-color: var(--ay-blue-glow) !important;
+        color: var(--ay-blue);
+    }
+
+    .form-check-input:checked {
+        border-color: var(--ay-blue-strong);
+    }
+
+    .bottom-nav .nav-link.active,
+    .bottom-nav .nav-link.router-link-exact-active {
+        color: var(--ay-blue);
+    }
+
+    a[target="_blank"]:not([class]) {
+        color: var(--ay-blue);
+    }
+
+    .incident a[target="_blank"],
+    .bg-maintenance a[target="_blank"] {
+        color: inherit;
+    }
+}
+
+// ─── Karten ───────────────────────────────────────────────────
+
+#app .shadow-box:not(.alert) {
+    background-color: var(--ay-bg-card);
+    border: 1px solid var(--ay-border);
+    border-radius: 24px;
+    box-shadow: var(--ay-shadow-card);
+}
+
+body.dark #app .shadow-box:not(.alert) {
+    background-color: var(--ay-bg-card);
+}
+
+#app .list-header {
+    border-bottom: 1px solid var(--ay-border);
+    border-radius: 24px 24px 0 0;
+    background-color: transparent;
+}
+
+// Monitorliste: Eintraege wie Navigation (Markenblau), nie Statusfarbe
+#app .monitor-list .item {
+    border-radius: 12px;
+    color: var(--ay-text);
+
+    &:hover {
+        background-color: var(--ay-blue-glow);
+    }
+
+    &.active {
+        background-color: var(--ay-blue-soft);
+        box-shadow: inset 3px 0 0 var(--ay-blue);
+    }
+}
+
+body.dark #app .monitor-list .item {
+    &:hover {
+        background-color: var(--ay-blue-glow);
+    }
+
+    &.active {
+        background-color: var(--ay-blue-soft);
+    }
+}
+
+// Schnelluebersicht (Dashboard) und Kennzahlen (Monitor-Detail)
+#app .shadow-box h3,
+#app .stats h4,
+#app .stats p {
+    font-family: $ay-font-body;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ay-text-muted);
+}
+
+#app .num {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ay-live-text);
+
+    &.text-danger {
+        color: var(--ay-down-text) !important;
+    }
+
+    &.text-maintenance {
+        color: var(--ay-maint-text) !important;
+    }
+
+    &.text-secondary {
+        color: var(--ay-text-muted) !important;
+    }
+}
+
+// Tabellen: Zeile unter der Maus in Markenblau statt Bootstrap-Grau
+#app .table-hover > tbody > tr:hover > *,
+body.dark #app .table-hover > tbody > tr:hover > * {
+    --bs-table-accent-bg: var(--ay-blue-glow);
+    color: inherit;
+}
+
+// ─── Buttons ──────────────────────────────────────────────────
+
+#app {
+    .btn {
+        border-radius: 9999px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
     .btn-primary,
+    .btn-primary:disabled {
+        background-color: var(--ay-blue);
+        border-color: var(--ay-blue);
+        color: #fff;
+    }
+
     .btn-primary:hover,
     .btn-primary:focus,
     .btn-primary:active,
-    .btn-primary.active,
-    .btn-primary:disabled,
+    .btn-primary.active {
+        background-color: var(--ay-blue-hover);
+        border-color: var(--ay-blue-hover);
+        color: #fff;
+        box-shadow: var(--ay-shadow-glow);
+    }
+
+    .btn-normal,
+    .btn-secondary,
+    .btn-outline-primary {
+        background-color: transparent;
+        border: 1px solid var(--ay-border);
+        color: var(--ay-text-light);
+    }
+
+    .btn-normal:hover,
+    .btn-secondary:hover,
+    .btn-outline-primary:hover {
+        background-color: var(--ay-blue-glow);
+        border-color: var(--ay-blue);
+        color: var(--ay-blue-strong);
+    }
+
+    .btn-check:checked + .btn-outline-primary,
+    .btn-outline-primary.active {
+        background-color: var(--ay-blue-glow);
+        border-color: var(--ay-blue);
+        color: var(--ay-blue-strong);
+    }
+
     .btn-warning,
     .btn-warning:hover,
     .btn-warning:focus,
@@ -39,99 +410,181 @@
     .btn-warning:disabled {
         color: $dark-font-color2;
     }
+}
 
-    // Zertifikat gueltig (CertificateInfo.vue, gruen mit text-white)
-    .tag-valid.text-white {
-        color: $dark-font-color2 !important;
+body.dark #app {
+    .btn-normal,
+    .btn-secondary,
+    .btn-outline-primary {
+        background-color: transparent;
+        border-color: var(--ay-border);
+        color: var(--ay-text-light);
     }
 
-    // Pausiert und unbekannt: Grau der Ayonto-Palette, nur an Status-Badges
-    // (Status.vue, Uptime.vue). Sekundaere Buttons bleiben Bootstrap-Grau.
-    .badge.bg-secondary {
-        background-color: $ayonto-paused !important;
-        color: $dark-font-color2;
+    .btn-normal:hover,
+    .btn-secondary:hover,
+    .btn-outline-primary:hover,
+    .btn-check:checked + .btn-outline-primary,
+    .btn-outline-primary.active {
+        background-color: var(--ay-blue-glow);
+        border-color: var(--ay-blue);
+        color: var(--ay-blue);
     }
 }
 
-// ─── Markenblau ───────────────────────────────────────────────
+// ─── Login und Einrichtung ────────────────────────────────────
+
+#app .form-container .form {
+    max-width: 380px;
+    padding: 32px 28px 28px;
+    background-color: var(--ay-bg-card);
+    border: 1px solid var(--ay-border);
+    border-radius: 24px;
+    box-shadow: var(--ay-shadow-card);
+
+    &::before {
+        content: "";
+        display: block;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 8px;
+        background: url("/icon.svg") center / contain no-repeat;
+    }
+}
+
+// ─── Formulare ────────────────────────────────────────────────
 
 #app {
-    // Kopfzeile: Titel und Profil
-    header .title {
-        color: $ayonto-blue-dark;
+    .form-control,
+    .form-select {
+        border-color: var(--ay-border);
     }
 
-    header .profile-pic {
-        background-color: $ayonto-blue-dark;
-    }
-
-    // Kopfzeile: Navigation (Kuma: gruen beim Ueberfahren und aktiv)
-    header .nav-pills .nav-link:hover,
-    header .nav-pills .nav-link.active,
-    header .nav-pills .nav-link.active:hover {
-        background-color: $ayonto-blue-dark;
-        color: #fff;
-    }
-
-    // Navigation unten (mobil)
-    .bottom-nav .nav-link.active,
-    .bottom-nav .nav-link.router-link-exact-active {
-        color: $ayonto-blue-dark;
-    }
-
-    // Einstellungen: aktiver Menuepunkt
-    .active .menu-item {
-        border-left-color: $ayonto-blue-dark;
-    }
-
-    // Externe Links und Hilfelinks (Router-Links und Listen haben Klassen)
-    a[target="_blank"]:not([class]) {
-        color: $ayonto-blue-dark;
-    }
-
-    .incident a[target="_blank"],
-    .bg-maintenance a[target="_blank"] {
-        color: inherit;
-    }
-}
-
-.dark #app {
-    header .title {
-        color: $ayonto-blue;
-    }
-
-    header .nav-pills .nav-link:hover,
-    header .nav-pills .nav-link.active,
-    header .nav-pills .nav-link.active:hover {
-        background-color: $ayonto-blue-dark;
-        color: #fff;
-    }
-
-    .dropdown-menu .dropdown-item.active {
-        background-color: $ayonto-blue-dark !important;
-        color: #fff;
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--ay-blue);
+        box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.15);
     }
 
     .form-check-input:checked {
-        border-color: $ayonto-blue-dark;
+        background-color: var(--ay-blue);
+        border-color: var(--ay-blue);
     }
 
-    .bottom-nav .nav-link.active,
-    .bottom-nav .nav-link.router-link-exact-active {
-        color: $ayonto-blue;
-    }
-
-    a[target="_blank"]:not([class]) {
-        color: $ayonto-blue;
-    }
-
-    .incident a[target="_blank"],
-    .bg-maintenance a[target="_blank"] {
-        color: inherit;
+    .form-check-input:focus {
+        box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.15);
     }
 }
 
-// Datumswaehler im dunklen Modus (vue-datepicker.scss: Kuma-Gruen fest kodiert)
+body.dark #app {
+    .form-control,
+    .form-control:focus,
+    .form-select,
+    .form-select:focus {
+        background-color: var(--ay-bg-alt);
+        border-color: var(--ay-border);
+        color: var(--ay-text);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--ay-blue);
+    }
+}
+
+// ─── Status-Pillen (Design System: StatusPill) ────────────────
+
+@mixin ay-pill($color, $bg, $border, $text) {
+    background-color: $bg !important;
+    border: 1px solid $border;
+    color: $text !important;
+
+    &::before {
+        background-color: $color;
+    }
+}
+
+#app .badge {
+    &.bg-primary,
+    &.bg-warning,
+    &.bg-danger,
+    &.bg-maintenance,
+    &.bg-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.4;
+
+        &::before {
+            content: "";
+            width: 0.5em;
+            height: 0.5em;
+            min-width: 6px;
+            min-height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+    }
+
+    &.bg-primary {
+        @include ay-pill(var(--ay-live), rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.18), var(--ay-live-text));
+    }
+
+    &.bg-warning {
+        @include ay-pill(var(--ay-wip), rgba(251, 191, 36, 0.14), rgba(251, 191, 36, 0.3), var(--ay-wip-text));
+    }
+
+    &.bg-danger {
+        @include ay-pill(var(--ay-down), rgba(220, 38, 38, 0.08), rgba(220, 38, 38, 0.2), var(--ay-down-text));
+    }
+
+    &.bg-maintenance {
+        @include ay-pill(var(--ay-maint), rgba(79, 70, 229, 0.1), rgba(79, 70, 229, 0.22), var(--ay-maint-text));
+    }
+
+    &.bg-secondary {
+        @include ay-pill(var(--ay-planned), rgba(136, 146, 176, 0.1), rgba(136, 146, 176, 0.22), var(--ay-planned-text));
+    }
+}
+
+body.dark #app .badge {
+    &.bg-primary {
+        background-color: rgba(52, 211, 153, 0.12) !important;
+        border-color: rgba(52, 211, 153, 0.25);
+    }
+
+    &.bg-warning {
+        background-color: rgba(251, 191, 36, 0.12) !important;
+        border-color: rgba(251, 191, 36, 0.25);
+    }
+
+    &.bg-danger {
+        background-color: rgba(248, 113, 113, 0.12) !important;
+        border-color: rgba(248, 113, 113, 0.25);
+    }
+
+    &.bg-maintenance {
+        background-color: rgba(129, 140, 248, 0.14) !important;
+        border-color: rgba(129, 140, 248, 0.3);
+    }
+
+    &.bg-secondary {
+        background-color: rgba(136, 146, 176, 0.12) !important;
+        border-color: rgba(136, 146, 176, 0.25);
+    }
+}
+
+// Zertifikat gueltig/ungueltig (CertificateInfo.vue, Vollflaeche mit text-white)
+#app .tag-valid.text-white {
+    color: $dark-font-color2 !important;
+}
+
+// ─── Datumswaehler im dunklen Modus (vue-datepicker.scss: Kuma-Gruen) ───
+
 .dp__theme_dark {
     --dp-primary-color: #{$ayonto-blue-dark};
 }
