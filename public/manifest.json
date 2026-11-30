@@ -2,7 +2,7 @@
     "name": "Ayonto Monitor",
     "short_name": "Ayonto Monitor",
     "description": "Ayonto Infrastructure Monitoring",
-    "theme_color": "#5cdd8b",
+    "theme_color": "#10B981",
     "start_url": "/",
     "background_color": "#fff",
     "display": "standalone",
