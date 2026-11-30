@@ -1,7 +1,19 @@
 $primary: #10B981;
 $danger: #EF4444;
-$warning: #F59E0B;
-$maintenance: #3B82F6;
+$warning: #FBBF24;
+$maintenance: #4F46E5;
+
+// Ayonto: Indikatorfarben stehen direkt darueber ($primary = online,
+// $danger = down, $warning = ausstehend, $maintenance = Wartung), grau fuer
+// pausiert/unbekannt unten. Die Markenfarbe nie fuer Zustaende verwenden;
+// wo sie eingesetzt wird, steht in ayonto.scss.
+$ayonto-blue: #2196F3;
+$ayonto-blue-dark: #1565C0;
+$ayonto-paused: #8892B0;
+// Bootstrap: aktive/fokussierte Bedienelemente (Fokusrahmen, Haken,
+// Schalter, aktive Navigation) in Markenblau statt in $primary.
+$component-active-bg: $ayonto-blue-dark;
+
 $link-color: #111;
 $border-radius: 50rem;
 $secondary-text: #aaa;

@@ -47,12 +47,6 @@ textarea.form-control {
     color: $maintenance !important;
 }
 
-// Ayonto: HeartbeatBar.vue liest die Wartungsfarbe aus --maintenance,
-// upstream ist die Variable nirgends gesetzt (Fallback #1d4ed8).
-:root {
-    --maintenance: #{$maintenance};
-}
-
 .incident a,
 .bg-maintenance a {
     color: inherit;
