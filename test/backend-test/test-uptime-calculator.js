@@ -464,7 +464,7 @@ describe("Uptime Calculator", () => {
                         } else {
                             c.update(PENDING);
                             if (UptimeCalculator.currentDate.unix() > actualStartDate) {
-                                down++;
+                                // Ayonto: PENDING counts neither as up nor as down
                             }
                         }
                     }

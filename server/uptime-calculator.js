@@ -232,6 +232,12 @@ class UptimeCalculator {
             minutelyData.maintenance = minutelyData.maintenance ? minutelyData.maintenance + 1 : 1;
             hourlyData.maintenance = hourlyData.maintenance ? hourlyData.maintenance + 1 : 1;
             dailyData.maintenance = dailyData.maintenance ? dailyData.maintenance + 1 : 1;
+        } else if (status === PENDING) {
+            // Ayonto: PENDING (retry phase) is not a confirmed outage. Like MAINTENANCE it counts
+            // neither as up nor as down, so retries that recover do not lower the uptime.
+            minutelyData.pending = minutelyData.pending ? minutelyData.pending + 1 : 1;
+            hourlyData.pending = hourlyData.pending ? hourlyData.pending + 1 : 1;
+            dailyData.pending = dailyData.pending ? dailyData.pending + 1 : 1;
         } else if (flatStatus === UP) {
             minutelyData.up += 1;
             hourlyData.up += 1;
